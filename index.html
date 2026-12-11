@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>엔화 · 신면세 리펀드 계산기 | 취미왕 웹툴</title>
+<meta name="description" content="2026년 11월 1일 시행 일본 신면세(출국 리펀드) 기준으로 엔화 결제액의 면세 환급액과 실질 구매가를 바로 계산합니다. 1/N 가족 경비 정산과 출국 체크리스트까지 한 화면에.">
+<meta name="theme-color" content="#16213E">
+<meta property="og:title" content="엔화 · 신면세 리펀드 계산기 — 2026.11 일본 출국 환급 기준">
+<meta property="og:description" content="세금 포함 결제 → 출국 환급. 실질 구매가·환급액·한국 입국 $800 한도까지 한 번에.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2316213E'/%3E%3Ccircle cx='50' cy='50' r='31' fill='none' stroke='%23E9B949' stroke-width='3' stroke-dasharray='5 4'/%3E%3Cpath d='M36 30l14 24 14-24' stroke='%23FBF7EC' stroke-width='7' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M40 50h20M40 60h20' stroke='%23F2654A' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="엔화면세">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 바로가기</a>
+
+<header class="site-head">
+  <div class="head-stripe" aria-hidden="true"></div>
+  <div class="wrap head-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 52 52" width="34" height="34" focusable="false">
+          <rect x="3" y="3" width="46" height="46" rx="12" fill="#16213E"/>
+          <circle cx="26" cy="26" r="16" fill="none" stroke="#E9B949" stroke-width="1.6" stroke-dasharray="2.6 2.2"/>
+          <path d="M18 16l8 13 8-13" stroke="#FBF7EC" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M20.5 27h11M20.5 32.5h11" stroke="#F2654A" stroke-width="3.6" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <p class="eyebrow">JAPAN REFUND · 취미왕 웹툴</p>
+        <h1>엔화 · <em>신면세 계산기</em></h1>
+      </div>
+    </div>
+    <p class="head-note"><span class="dot" aria-hidden="true"></span>2026.11.1 시행 리펀드 기준</p>
+  </div>
+</header>
+
+<nav class="tabbar" aria-label="도구 탭">
+  <div class="wrap tabbar-inner" role="tablist">
+    <button class="tab is-active" role="tab" id="tab-calc" aria-controls="panel-calc" aria-selected="true" tabindex="0">
+      <span class="tab-num">01</span><span class="tab-label">💴 환급 계산</span>
+    </button>
+    <button class="tab" role="tab" id="tab-split" aria-controls="panel-split" aria-selected="false" tabindex="-1">
+      <span class="tab-num">02</span><span class="tab-label">👨‍👩‍👧‍👦 1/N 정산</span>
+    </button>
+    <button class="tab" role="tab" id="tab-check" aria-controls="panel-check" aria-selected="false" tabindex="-1">
+      <span class="tab-num">03</span><span class="tab-label">🛂 출국 체크</span>
+    </button>
+  </div>
+
+  <div class="ministicky" id="mini-summary" aria-hidden="true">
+    <div class="wrap mini-inner">
+      <span class="mi"><span class="mi-k">실질</span><b id="mini-net">—</b></span>
+      <span class="mi"><span class="mi-k">환급</span><b id="mini-refund">—</b></span>
+      <span class="mi mi-rate"><span class="mi-k">100엔</span><b id="mini-fx">—</b></span>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+
+<!-- ===================== TAB 1 : 환급 계산 ===================== -->
+<section class="panel is-active" id="panel-calc" role="tabpanel" aria-labelledby="tab-calc">
+
+  <section class="wrap">
+    <div class="ticket" id="ticket">
+      <div class="tk-flag" aria-hidden="true"></div>
+      <span class="stamp" aria-hidden="true"><b>TAX FREE</b><small>JAPAN · 2026</small></span>
+
+      <div class="tk-top">
+        <span class="tk-tag">✈ TAX-FREE RECEIPT</span>
+        <span class="tk-no">JP → KR · 2026.11</span>
+      </div>
+
+      <p class="tk-label">환급까지 반영한 <b>실질 구매가</b></p>
+      <p class="tk-value"><span id="net-krw">0</span><small>원</small></p>
+      <p class="tk-sub" id="ticket-sub">¥10,000 세후 · 100엔 825.6원</p>
+
+      <div class="tk-badge-row">
+        <span class="stamp-badge is-ok" id="state-badge">PASS · 면세 적용</span>
+        <span class="stamp-badge is-mute" id="limit-badge">OK · 한도 20%</span>
+      </div>
+
+      <div class="tk-perf" aria-hidden="true"><i class="notch notch-l"></i><i class="notch notch-r"></i></div>
+
+      <div class="tk-cells">
+        <div class="tk-cell">
+          <span class="tk-k">결제 금액</span>
+          <b class="tk-v"><span id="paid-krw">0</span><small>원</small></b>
+        </div>
+        <div class="tk-cell">
+          <span class="tk-k">면세 환급</span>
+          <b class="tk-v" id="refund-jpy">¥0</b>
+        </div>
+        <div class="tk-cell">
+          <span class="tk-k">환급 원화</span>
+          <b class="tk-v"><span id="refund-krw">0</span><small>원</small></b>
+        </div>
+      </div>
+
+      <p class="tk-detail" id="refund-detail">—</p>
+
+      <div class="tk-alert" id="alert-min" hidden>
+        <span class="ta-ico" aria-hidden="true">⚠</span>
+        <p><b>면세 대상이 아니에요.</b> 같은 매장에서 같은 날 산 물건의 <b>세전 합계 ¥5,000 이상</b>이어야 환급됩니다.</p>
+      </div>
+      <div class="tk-alert is-warn" id="alert-limit" hidden>
+        <span class="ta-ico" aria-hidden="true">⚠</span>
+        <p><b>한국 입국 면세 한도 초과 예상.</b> <span id="alert-limit-text">—</span></p>
+      </div>
+
+      <div class="tk-foot">
+        <div class="barcode" aria-hidden="true"></div>
+        <button type="button" class="copy-btn" id="copy-main">
+          <span class="copy-ico" aria-hidden="true">📋</span><span id="copy-main-label">결과 복사</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <ol class="steps">
+
+      <li class="step-card" id="step-amount">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">1</span>
+          <h2 class="step-title">결제 금액 <span class="jp">¥</span></h2>
+          <span class="step-hint" id="amount-hint">세금 포함 가격</span>
+        </div>
+
+        <div class="toggle toggle-wide" role="group" aria-label="입력 금액 기준">
+          <button type="button" class="is-on" data-mode="incl" aria-pressed="true">세후(세금 포함)</button>
+          <button type="button" data-mode="excl" aria-pressed="false">세전(면세가)</button>
+        </div>
+
+        <label class="amount-big">
+          <span class="ab-sym" aria-hidden="true">¥</span>
+          <input type="text" id="in-amount" inputmode="numeric" autocomplete="off" maxlength="9" value="10,000" aria-label="엔화 결제 금액">
+        </label>
+
+        <div class="preset-row" role="group" aria-label="금액 빠른 선택">
+          <button type="button" data-set="5000">¥5,000</button>
+          <button type="button" data-set="10000" class="is-active">¥10,000</button>
+          <button type="button" data-set="30000">¥30,000</button>
+          <button type="button" data-set="50000">¥50,000</button>
+          <button type="button" data-set="100000">¥100,000</button>
+          <button type="button" data-set="150000">¥150,000</button>
+        </div>
+
+        <p class="chip-label">실전 프리셋</p>
+        <div class="chip-scroll" id="real-presets" role="group" aria-label="실전 구매 프리셋">
+          <button type="button" class="rchip" data-set="10000" data-rate="10">
+            <b>돈키호테 1만엔</b><small>과자·잡화 ¥10,000</small>
+          </button>
+          <button type="button" class="rchip" data-set="30000" data-rate="10">
+            <b>의류·화장품 3만엔</b><small>¥30,000</small>
+          </button>
+          <button type="button" class="rchip" data-set="159800" data-rate="10">
+            <b>아이폰 17 256GB</b><small>빅카메라 ¥159,800(세후)</small>
+          </button>
+          <button type="button" class="rchip" data-set="10000" data-rate="8">
+            <b>식료품 1만엔</b><small>감면세율 8% · 반출 필수</small>
+          </button>
+        </div>
+      </li>
+
+      <li class="step-card" id="step-rate">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">2</span>
+          <h2 class="step-title">세율 · 환율 · 수수료</h2>
+          <span class="step-hint" id="rate-hint">소비세 10%</span>
+        </div>
+
+        <div class="field-label-row"><span class="field-label">소비세율</span></div>
+        <div class="toggle" role="group" aria-label="소비세율">
+          <button type="button" class="is-on" data-rate-on="10" aria-pressed="true">10% 일반</button>
+          <button type="button" data-rate-on="8" aria-pressed="false">8% 식음료</button>
+        </div>
+        <p class="step-foot">한 영수증에 10%·8% 품목이 섞여 있으면 세율을 바꿔 나눠 계산하세요.</p>
+
+        <div class="field-label-row mt">
+          <span class="field-label">기준 환율</span>
+          <span class="field-note" id="fx-note">2026-12-11 조회</span>
+        </div>
+        <label class="fx-row">
+          <span class="fx-k">100엔 =</span>
+          <input type="number" id="in-fx" inputmode="decimal" min="1" max="3000" step="0.01" value="825.6" aria-label="100엔당 원화 환율">
+          <span class="fx-u">원</span>
+        </label>
+        <div class="preset-row preset-sm" role="group" aria-label="환율 빠른 선택">
+          <button type="button" data-fx="800">800</button>
+          <button type="button" data-fx="825.6" class="is-active">825.6</button>
+          <button type="button" data-fx="850">850</button>
+          <button type="button" data-fx="880">880</button>
+        </div>
+
+        <div class="field-label-row mt">
+          <span class="field-label">카드·환전 수수료</span>
+          <span class="field-note" id="card-note">트래블카드 0%</span>
+        </div>
+        <div class="toggle toggle-3" role="group" aria-label="결제 수단 수수료">
+          <button type="button" class="is-on" data-card="0" aria-pressed="true">트래블카드 0%</button>
+          <button type="button" data-card="1.5" aria-pressed="false">일반카드 1.5%</button>
+          <button type="button" data-card="1.75" aria-pressed="false">현찰 1.75%</button>
+        </div>
+
+        <div class="field-label-row mt">
+          <span class="field-label">환급 수수료 <em>매장·대행사별</em></span>
+          <span class="field-note" id="fee-note">0%</span>
+        </div>
+        <div class="fee-row" role="group" aria-label="환급 수수료">
+          <button type="button" class="is-on" data-fee="0">0%</button>
+          <button type="button" data-fee="1.5">1.5%</button>
+          <button type="button" data-fee="2.5">2.5%</button>
+          <label class="fee-custom"><span class="visually-hidden">직접 입력 환급 수수료</span>
+            <input type="number" id="in-fee" inputmode="decimal" min="0" max="20" step="0.1" value="0"><span>%</span>
+          </label>
+        </div>
+        <p class="step-foot">빅카메라처럼 환급 수수료 0원인 매장도 많아요. 영수증에서 먼저 확인하세요.</p>
+      </li>
+
+      <li class="step-card" id="step-limit">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">3</span>
+          <h2 class="step-title">한국 입국 면세 한도</h2>
+          <span class="step-hint">1인 $800</span>
+        </div>
+
+        <div class="limit-top">
+          <div class="persons">
+            <span class="field-label">동행 인원</span>
+            <div class="stepper" role="group" aria-label="동행 인원">
+              <button type="button" id="pers-minus" aria-label="인원 1명 줄이기">−</button>
+              <b id="pers-value">1</b>
+              <button type="button" id="pers-plus" aria-label="인원 1명 늘리기">+</button>
+            </div>
+          </div>
+          <label class="usd-row">
+            <span class="field-label">$1 =</span>
+            <input type="number" id="in-usd" inputmode="decimal" min="500" max="3000" step="0.1" value="1334" aria-label="미국 달러당 원화 환율">
+            <span class="fx-u">원</span>
+          </label>
+        </div>
+
+        <div class="limit-bar">
+          <div class="lb-track"><div class="lb-fill" id="limit-fill"></div></div>
+          <p class="lb-text" id="limit-text">한도 $800 × 1명 = 1,067,200원 · 사용 0%</p>
+        </div>
+
+        <dl class="limit-cells">
+          <div><dt>면세 기준액</dt><dd id="limit-total">1,067,200원</dd></div>
+          <div><dt>초과 예상</dt><dd id="limit-excess">0원</dd></div>
+        </dl>
+
+        <div class="est-box" id="est-box">
+          <p class="est-head">초과분 세금 간이 추정 <span>참고용</span></p>
+          <div class="est-cells">
+            <div><span>전자제품(관세 0%)</span><b id="est-vat">0원</b></div>
+            <div><span>일반(관세 8%)</span><b id="est-duty">0원</b></div>
+          </div>
+          <p class="est-note">과세가격 = 초과분, 세액 = 과세가격 × (관세율 + 10% + 관세율×10%). 자진신고하면 관세의 30%(20만원 한도)를 감면받습니다. 실제 세액은 품목·환율·신고 방식에 따라 달라요.</p>
+        </div>
+        <p class="step-foot">면세 한도는 사람마다 따로 적용돼요. 다만 <b>한 물건</b>이 $800을 넘으면 가족 한도를 나눠 붙일 수 없습니다.</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- 광고·제휴는 입력 아래 하단에만 -->
+  <section class="wrap promo-block">
+    <div class="promo-head">
+      <h2>출국 전에 챙기면 좋은 것</h2>
+      <p>계산과 별개로, 공항에서 자주 아쉬운 물건만 모았습니다.</p>
+    </div>
+    <div class="promo-strip">
+      <a class="promo-btn" data-coupang-slot="esim" rel="sponsored noopener noreferrer" target="_blank"
+         href="https://www.coupang.com/np/search?q=%EC%9D%BC%EB%B3%B8%20eSIM">
+        <span class="pb-emoji" aria-hidden="true">📶</span>
+        <span class="pb-body"><b>일본 유심·eSIM</b><small>도착 즉시 데이터</small></span>
+      </a>
+      <a class="promo-btn" data-coupang-slot="carrier" rel="sponsored noopener noreferrer" target="_blank"
+         href="https://www.coupang.com/np/search?q=%EA%B8%B0%EB%82%B4%EC%9A%A9%20%EC%BA%90%EB%A6%AC%EC%96%B4">
+        <span class="pb-emoji" aria-hidden="true">🧳</span>
+        <span class="pb-body"><b>기내용 캐리어</b><small>면세품 반출 동선</small></span>
+      </a>
+      <a class="promo-btn" data-coupang-slot="adapter" rel="sponsored noopener noreferrer" target="_blank"
+         href="https://www.coupang.com/np/search?q=%EC%9D%BC%EB%B3%B8%20%EC%97%AC%ED%96%89%20%EB%A9%80%ED%8B%B0%20%EC%96%B4%EB%8C%91%ED%84%B0">
+        <span class="pb-emoji" aria-hidden="true">🔌</span>
+        <span class="pb-body"><b>여행용 어댑터</b><small>A형 100V</small></span>
+      </a>
+      <a class="promo-btn" data-coupang-slot="pouch" rel="sponsored noopener noreferrer" target="_blank"
+         href="https://www.coupang.com/np/search?q=%EC%97%AC%EA%B6%8C%20%ED%8C%8C%EC%8A%A4%ED%8F%AC%ED%8A%B8">
+        <span class="pb-emoji" aria-hidden="true">🪪</span>
+        <span class="pb-body"><b>여권 파우치</b><small>영수증 함께 보관</small></span>
+      </a>
+    </div>
+    <p class="promo-note">
+      <span class="promo-hint">데모 링크 · 배포 시 쿠팡 파트너스 전용 링크로 교체</span>
+      쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.
+    </p>
+
+    <div class="ad-slot" aria-label="쿠팡 파트너스 배너 자리">
+      <div class="ad-placeholder">
+        <b>쿠팡 파트너스 배너 자리</b>
+        <span>배포 시 다이나믹 배너 코드 삽입 (계산 결과 아래에만 노출)</span>
+      </div>
+      <p class="ad-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="install-box" id="install-box">
+      <button type="button" class="install-btn" id="install-btn">
+        <span class="ib-ico" aria-hidden="true">📲</span>
+        <span class="ib-body">
+          <b>홈 화면에 추가 — 공항에서 오프라인으로</b>
+          <small>캐시에 저장돼 비행기 모드에서도 열립니다</small>
+        </span>
+        <span class="ib-arrow" aria-hidden="true">→</span>
+      </button>
+    </div>
+  </section>
+
+</section><!-- /panel-calc -->
+
+<!-- ===================== TAB 2 : 1/N 정산 ===================== -->
+<section class="panel" id="panel-split" role="tabpanel" aria-labelledby="tab-split" hidden>
+  <section class="wrap">
+    <div class="split-head">
+      <p class="split-eyebrow">SPLIT THE BILL · 가족·동행 경비</p>
+      <h2>1/N 정산 계산기</h2>
+      <p class="split-sub">숙소·렌터카·식비·교통·쇼핑을 엔화로 넣으면 1인당 정산 금액을 바로 계산합니다.</p>
+    </div>
+
+    <div class="split-result" id="split-result">
+      <div class="sr-top">
+        <span class="sr-tag">PER PERSON</span>
+        <span class="sr-pers" id="sr-pers">9명</span>
+      </div>
+      <p class="sr-label">1인당 정산</p>
+      <p class="sr-value"><span id="split-per-krw">0</span><small>원</small></p>
+      <p class="sr-sub"><b id="split-per-jpy">¥0</b> · 총 <span id="split-total-krw">0원</span> / <span id="split-total-jpy">¥0</span></p>
+      <button type="button" class="copy-btn copy-wide" id="split-copy">
+        <span class="copy-ico" aria-hidden="true">💬</span><span id="split-copy-label">한 줄로 복사 (단톡방 공유)</span>
+      </button>
+    </div>
+
+    <div class="persons-card">
+      <span class="field-label">나누는 인원</span>
+      <div class="stepper stepper-lg" role="group" aria-label="나누는 인원">
+        <button type="button" id="split-minus" aria-label="인원 1명 줄이기">−</button>
+        <b id="split-pers-value">9</b>
+        <button type="button" id="split-plus" aria-label="인원 1명 늘리기">+</button>
+      </div>
+      <div class="preset-row preset-sm" role="group" aria-label="인원 빠른 선택">
+        <button type="button" data-pers="2">2명</button>
+        <button type="button" data-pers="4">4명</button>
+        <button type="button" data-pers="6">6명</button>
+        <button type="button" data-pers="9" class="is-active">9명</button>
+      </div>
+    </div>
+
+    <ul class="split-list" id="split-rows"></ul>
+    <button type="button" class="add-row" id="split-add">+ 항목 추가 (기념품·입장료 등)</button>
+
+    <p class="split-note" id="split-note">환율 100엔 = 825.6원 기준 · 항목별 통화를 바꿔 넣을 수 있어요.</p>
+    <p class="split-reset-wrap"><button type="button" class="ghost-btn" id="split-reset">금액 모두 지우기</button></p>
+  </section>
+</section><!-- /panel-split -->
+
+<!-- ===================== TAB 3 : 출국 체크 ===================== -->
+<section class="panel" id="panel-check" role="tabpanel" aria-labelledby="tab-check" hidden>
+  <section class="wrap">
+    <div class="check-head">
+      <p class="check-eyebrow">DEPARTURE CHECK · 2026.11</p>
+      <h2>신면세 출국 체크리스트</h2>
+      <p class="check-sub">매장에서 산 순간부터 한국 입국까지, 환급이 걸린 순서대로.</p>
+    </div>
+
+    <div class="progress-card">
+      <div class="pc-top">
+        <b id="check-progress">0 / 0</b>
+        <span>완료</span>
+      </div>
+      <div class="pc-track"><div class="pc-fill" id="check-fill"></div></div>
+      <p class="pc-note" id="check-note">체크 상태는 이 기기에 저장됩니다.</p>
+    </div>
+
+    <div id="check-list"></div>
+
+    <div class="reset-wrap">
+      <button type="button" class="ghost-btn" id="check-reset">체크 모두 지우기</button>
+    </div>
+
+    <div class="source-box">
+      <h3>근거 자료</h3>
+      <ul>
+        <li><a href="https://www.customs.go.jp/kaigairyoko/taxrefund.htm" target="_blank" rel="noopener noreferrer">일본 세관 — Tax Exemption (Refund) Program for Foreign Visitors</a></li>
+        <li><a href="https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00028.html" target="_blank" rel="noopener noreferrer">일본 관광청 — 免税制度 리펀드 방식 안내</a></li>
+        <li><a href="https://www.japan.travel/ko/kr/topic/2026nyeon-11weol-1ilbuteo-sobise-myeonse-jedoga-byeongyeongdoebnida/" target="_blank" rel="noopener noreferrer">JNTO 한국어 — 2026년 11월 1일부터 소비세 면세 제도 변경</a></li>
+        <li><a href="https://customs.go.kr/kcs/ad/tax/ItemTaxCalculation.do" target="_blank" rel="noopener noreferrer">관세청 — 여행자 휴대품 예상 세액 조회</a></li>
+      </ul>
+    </div>
+  </section>
+</section><!-- /panel-check -->
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="disclaimer">
+      이 계산기는 공개된 제도 안내를 바탕으로 만든 <b>비공식 참고용 도구</b>입니다. 환급액·세액은 매장 정책, 환급 대행사, 결제일 환율,
+      세관 판단에 따라 달라질 수 있으며 실제 환급을 보장하지 않습니다.
+    </p>
+    <p class="disclaimer small">
+      2026년 11월 1일 시행된 일본 소비세 리펀드 방식(출국 시 세관 확인 후 환급)을 반영했습니다. 제도는 바뀔 수 있으니 출국 전
+      일본 세관·관광청 안내를 다시 확인하세요. 저작권 이미지는 사용하지 않았습니다.
+    </p>
+    <p class="copyright">© 취미왕 블로그 · v1 로컬 시안</p>
+  </div>
+</footer>
+
+<div class="install-tip" id="install-tip" role="status" aria-live="polite" hidden>
+  <div class="it-body">
+    <b>홈 화면에 추가</b>
+    <p id="install-tip-text"></p>
+  </div>
+  <button type="button" class="it-close" id="install-tip-close" aria-label="안내 닫기">✕</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

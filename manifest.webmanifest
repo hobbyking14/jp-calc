@@ -1,0 +1,26 @@
+{
+  "name": "엔화 · 신면세 리펀드 계산기",
+  "short_name": "엔화면세",
+  "description": "2026년 11월 일본 신면세(출국 환급) 기준으로 엔화 결제액의 면세 환급액과 실질 구매가를 계산합니다. 1/N 경비 정산과 출국 체크리스트 포함.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF6E9",
+  "theme_color": "#16213E",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
